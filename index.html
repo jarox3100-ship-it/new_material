@@ -73,19 +73,10 @@ figure img:not(.on){transition-delay:0s,.2s,0s}
 figure.magnifying img.on{transition:transform .12s ease-out}
 figure.magnifying button{cursor:crosshair}
 @media(prefers-reduced-motion:reduce){figure img{transition:none!important}}
-#viewer{position:fixed;inset:0;border:0;padding:0;margin:0;background:white;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;overflow:hidden;touch-action:none;overscroll-behavior:none;outline:none}
-#viewer::backdrop{background:white}
-#viewer img{visibility:visible;opacity:1;transition:none;will-change:transform;object-fit:contain}
-@media(max-width:740px) and (orientation:portrait){
- .layout{width:100%;height:100svh;padding-top:max(2.8svh,env(safe-area-inset-top));padding-bottom:max(2.8svh,env(safe-area-inset-bottom));row-gap:clamp(10px,2svh,22px)}
- nav,.copy{margin-inline:5vw}
- figure{width:100%;max-height:none;min-height:0}
- .copy{font-size:clamp(13px,3.65vw,16px);line-height:1.28}
-}
-@media(max-height:580px) and (orientation:landscape){
- .layout{width:96vw;height:94svh;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);grid-template-columns:32% 65%;gap:3%}
- .copy{font-size:clamp(11px,1.52vw,14px)}
-}
+figure,figure button{-webkit-touch-callout:none}
+figure.inspectable,figure.inspectable button{touch-action:none}
+figure.magnifying img.on{transition:transform .085s ease-out}
+@media(prefers-reduced-motion:reduce){figure.magnifying img.on{transition:none}}
 </style></head>
 <body>
 <header><button id="enter" aria-label="new material, Jaroslav Herrera. View projects"><strong>new material</strong><i>Jaroslav Herrera</i></button></header>
@@ -103,85 +94,16 @@ figure.magnifying button{cursor:crosshair}
 <p id="intro3">Zebra is a visual study exploring hybridity through the fusion of botanical and animal forms. A plant specimen sourced from LA’s Flower District is digitally combined with a crocodile model, producing a composite organism that blurs distinctions between species. Through sculptural refinement and material continuity, the study investigates how contrast can generate coherence rather than opposition.</p>
 <p id="intro4">What happens to the drawing we didn’t choose? Two iterations of the same drawing come back to us from the black box. Almost like lost twins. How do we decide which one gets to live on? Maybe it’s the concentration of mass. Maybe one isn’t atmospheric enough. Or maybe we just like the other one better. Sometimes there is no reason.</p>
 </div>
-</div></main><dialog id="viewer" aria-label="Image detail. Tap to close."><img alt=""></dialog>
+</div></main>
 <script type="application/json" id="frames">[[["images/p0-1.webp","Small sculptural objects"],["images/p0-2.webp","Black fibers in detail"],["images/p0-3.webp","Rounded black seat on polished spheres"],["images/p0-4.webp","Low upholstered form"],["images/p0-5.webp","Upholstery detail"],["images/p0-6.webp","Fine strands of black fur"],["images/p0-7.webp","Silver sculptural seat"],["images/p0-8.webp","Black and white vessel"],["images/p0-9.webp","Angled objects on a textured pedestal"],["images/p0-10.webp","Objects seen from above"],["images/p0-11.webp","Section drawing"],["images/p0-12.webp","Fur covered object"],["images/p0-13.webp","Interior with fireplace"],["images/p0-14.webp","Bedroom facing the mountains"],["images/p0-15.webp","Long table from above"],["images/p0-16.webp","Pale fibers in detail"],["images/p0-17.webp","Chair study"]],[["images/p1-1.webp","Botanical study"],["images/p1-2.webp","Two massing models"],["images/p1-3.webp","Vertical massing model"],["images/p1-4.webp","Los Angeles site map"],["images/p1-5.webp","Site analysis diagrams"],["images/p1-6.webp","Color coded building systems"],["images/p1-7.webp","Aerial site rendering"],["images/p1-8.webp","Ground floor plan"],["images/p1-9.webp","Overhead model detail"],["images/p1-10.webp","Longitudinal section"],["images/p1-11.webp","Physical model from the front"],["images/p1-12.webp","Physical model from the side"]],[["images/p2-1.webp","Diorama with rock and equipment"],["images/p2-2.webp","Exploded program diagram"],["images/p2-3.webp","Three massing studies"],["images/p2-4.webp","Exposed frame model"],["images/p2-5.webp","Dark exterior detail"],["images/p2-6.webp","Structural axonometric"],["images/p2-7.webp","Museum in its urban context"],["images/p2-8.webp","Robotic arms framing an exhibit"],["images/p2-9.webp","Angular passage"],["images/p2-10.webp","Suspended volume among trees"],["images/p2-11.webp","Illuminated walls beneath the volume"]],[["images/p3-1.webp","Second view of the plant and crocodile study"]],[["images/p4-1.webp","Red drawing"],["images/p4-2.webp","Green drawing"],["images/p4-3.webp","Orange and cyan drawing"],["images/p4-4.webp","Layered blue and green drawing"],["images/p4-5.webp","Pale line drawing"],["images/p4-6.webp","Open sketchbook"]]]</script>
 <script>
 const intro=document.querySelector('header'),index=document.querySelector('main'),enter=document.querySelector('#enter');
-const buttons=[...document.querySelectorAll('nav button')],images=[...document.querySelectorAll('figure img')],texts=[...document.querySelectorAll('.copy p')];
+const buttons=[...document.querySelectorAll('nav button')],images=[...document.images],texts=[...document.querySelectorAll('.copy p')];
 let opened=false,selected=0,active=-1,lastWheel=-Infinity,changeAt=-Infinity,delta=0,start=null,swiped=-Infinity;
 const frames=JSON.parse(document.getElementById('frames').textContent);
 const covers=images.map(im=>[im.dataset.src||im.getAttribute('src'),im.alt]);
 const positions=images.map(()=>0);
 const art=document.querySelector('figure');
-const viewer=document.getElementById('viewer'),sheet=viewer.querySelector('img');
-let view=null,gesture=null;
-const clampTo=(x,a,b)=>Math.min(b,Math.max(a,x));
-function paintSheet(){
- const v=view;if(!v)return;
- const mx=Math.max(0,(v.w*v.k-v.width)/2),my=Math.max(0,(v.h*v.k-v.height)/2);
- v.x=clampTo(v.x,-mx,mx);v.y=clampTo(v.y,-my,my);
- const width=v.w*v.k,height=v.h*v.k;
- sheet.style.width=width+'px';sheet.style.height=height+'px';
- sheet.style.transform='translate3d('+((v.width-width)/2+v.x)+'px,'+((v.height-height)/2+v.y)+'px,0)'
-}
-function fitSheet(){
- if(!view)return;
- const v=view;
- v.width=viewer.clientWidth;v.height=viewer.clientHeight;
- const fit=Math.min(v.width/v.nw,v.height/v.nh);
- v.w=v.nw*fit;v.h=v.nh*fit;
- v.k=1;
- if(v.w/v.h>1.75&&v.height>v.width)v.k=Math.min(3.3,v.height*.65/v.h);
- v.x=0;v.y=0;paintSheet()
-}
-function openSheet(){
- const img=images[active];
- if(!img.complete||!img.naturalWidth||viewer.open)return;
- resetZoom();
- sheet.src=img.src;sheet.alt=img.alt;
- view={nw:img.naturalWidth,nh:img.naturalHeight};
- viewer.showModal();fitSheet();
- if(detailURL()){
-  const v=view,sharp=new Image();
-  sharp.onload=()=>{if(view===v)sheet.src=sharp.src};
-  sharp.src=detailURL()
- }
-}
-function closeSheet(){
- if(viewer.open)viewer.close();
- view=null;gesture=null;sheet.removeAttribute('src');swiped=performance.now()
-}
-viewer.oncancel=e=>{e.preventDefault();closeSheet()};
-viewer.onclick=e=>{if(e.detail===0||performance.now()-swiped>400)closeSheet()};
-function fingers(t){
- const a=t[0],b=t[1]||a;
- return {x:(a.clientX+b.clientX)/2-view.width/2,y:(a.clientY+b.clientY)/2-view.height/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
-}
-function beginGesture(t,moved){
- gesture={...fingers(t),ox:view.x,oy:view.y,k:view.k,moved:moved||t.length>1}
-}
-const stop=e=>{e.stopPropagation();if(e.cancelable)e.preventDefault()};
-viewer.addEventListener('touchstart',e=>{
- stop(e);if(view)beginGesture(e.touches,false)
-},{passive:false});
-viewer.addEventListener('touchmove',e=>{
- stop(e);if(!gesture||!view)return;
- const g=gesture,p=fingers(e.touches);
- if(Math.hypot(p.x-g.x,p.y-g.y)>5)g.moved=true;
- view.k=clampTo(g.d?g.k*p.d/g.d:g.k,1,9);
- view.x=p.x-(g.x-g.ox)*view.k/g.k;
- view.y=p.y-(g.y-g.oy)*view.k/g.k;
- paintSheet()
-},{passive:false});
-viewer.addEventListener('touchend',e=>{
- stop(e);swiped=performance.now();
- if(!view)return;
- if(e.touches.length)beginGesture(e.touches,true);
- else if(gesture&&!gesture.moved)closeSheet();
- else gesture=null
-},{passive:false});
-viewer.ontouchcancel=e=>{e.stopPropagation();gesture=null};
-addEventListener('resize',fitSheet);
 function detailURL(){
  const url=frames[active]?.[positions[active]-1]?.[0];
  return ['images/p0-11.webp','images/p1-8.webp','images/p1-10.webp'].includes(url)?url.replace('.webp','-detail.webp'):''
@@ -205,11 +127,14 @@ function warmNext(){
   neighbor=new Image();neighbor.fetchPriority='low';neighbor.src=next[0]
  },420)
 }
-
 let zoom=null;
-function drawing(){
- return opened&&positions[active]>0&&['Section drawing','Ground floor plan','Longitudinal section'].includes(frames[active][positions[active]-1][1])
+function isDrawing(){
+ const n=positions[active];
+ return (active===0&&n===11)||(active===1&&[4,5,6,8,10].includes(n))||
+  (active===2&&[2,3,6].includes(n))||(active===4&&n<6)
 }
+function drawing(){return opened&&isDrawing()}
+function setDrawingMode(){art.classList.toggle('inspectable',isDrawing())}
 function resetZoom(){
  if(!zoom)return;
  zoom.img.style.removeProperty('transform');
@@ -222,7 +147,7 @@ function moveZoom(x,y){
  z.y=Math.max(-z.my,Math.min(z.my,y));
  z.img.style.transform='translate3d('+z.x+'px,'+z.y+'px,0) scale('+z.scale+')'
 }
-function inspectDrawing(x,y){
+function inspectDrawing(x,y,touch){
  if(!drawing())return false;
  const img=images[active],b=art.getBoundingClientRect();
  if(!img.complete||!img.naturalWidth)return false;
@@ -231,17 +156,19 @@ function inspectDrawing(x,y){
  const dx=x-b.left-b.width/2,dy=y-b.top-b.height/2;
  if(!zoom&&(Math.abs(dx)>w/2||Math.abs(dy)>h/2))return false;
  if(!zoom){
-  requestDetail();const scale=3.6;
-  zoom={img,scale,mx:Math.max(0,(scale*w-b.width)/2),my:Math.max(0,(scale*h-b.height)/2)};
+  requestDetail();
+  const scale=touch?(w>2*h?4.5:2.8):3.6;
+  zoom={img,touch,scale,mx:Math.max(0,(scale*w-b.width)/2),my:Math.max(0,(scale*h-b.height)/2)};
   art.classList.add('magnifying')
  }
- moveZoom(-2*dx/w*zoom.mx,-2*dy/h*zoom.my);
+ const finger=touch?Math.min(38,h*.13):0;
+ moveZoom(-2*dx/w*zoom.mx,-2*(dy+finger)/h*zoom.my);
  return true
 }
 art.onpointermove=e=>{
- if(e.pointerType==='mouse')inspectDrawing(e.clientX,e.clientY)
+ if(e.pointerType==='mouse'&&!zoom?.touch)inspectDrawing(e.clientX,e.clientY,false)
 };
-art.onpointerleave=()=>{resetZoom()};
+art.onpointerleave=()=>{if(!zoom?.touch)resetZoom()};
 addEventListener('resize',resetZoom);
 
 function advanceImage(step){
@@ -249,7 +176,7 @@ function advanceImage(step){
  if(!opened||active<0)return;
  const i=active,total=frames[i].length+1;
  const n=positions[i]=(positions[i]+step+total)%total;
- const image=images[i];
+ setDrawingMode();const image=images[i];
  const [src,caption]=n?frames[i][n-1]:covers[i];
  image.alt=labels[i]+', '+(n+1)+' of '+total+'. '+caption;
  image.src=src;warmNext();
@@ -262,7 +189,7 @@ art.querySelectorAll('button').forEach((control,i)=>{
 
 function show(i){
  if(active===i)return;
- resetZoom();active=i;
+ resetZoom();active=i;setDrawingMode();
  if(!images[i].hasAttribute('src'))images[i].src=covers[i][0];
  if(opened)warmNext();
  buttons.forEach((b,j)=>{
@@ -281,12 +208,17 @@ function restore(){
  lines.forEach((el,i)=>{el.textContent=words[i];el.style.visibility='visible'})
 }
 function present(){
+ cancelAnimationFrame(raf);
  mode='ready';restore();
- if(reduced.matches)return;
- const begin=performance.now();
+ let begin;
  function hold(now){
-  if(now-begin>=1900)openIndex(true);
-  else raf=requestAnimationFrame(hold)
+  if(document.hidden||!enter.clientWidth||!enter.clientHeight){
+   begin=undefined
+  }else{
+   if(begin===undefined)begin=now;
+   if(now-begin>=1900){openIndex(true);return}
+  }
+  raf=requestAnimationFrame(hold)
  }
  raf=requestAnimationFrame(hold)
 }
@@ -307,13 +239,21 @@ function openIndex(open){
   positions.fill(0);
   images.forEach((img,i)=>{if(img.hasAttribute('src'))img.src=covers[i][0];img.alt=covers[i][1]});
   finishMotion();opened=false;intro.inert=false;index.inert=true;
-  document.body.classList.remove('open');choose(0);delta=0;present();return
+  document.body.classList.remove('open');choose(0);setDrawingMode();delta=0;present();return
  }
  if(opened||mode==='falling'||mode==='assembling')return;
  cancelAnimationFrame(raf);restore();mode='ready';
  if(reduced.matches)complete();else fall()
 }
-addEventListener('orientationchange',()=>{if(mode==='assembling'||mode==='falling')complete()});
+function replay(){
+ start=null;lastWheel=changeAt=swiped=-Infinity;openIndex(false)
+}
+addEventListener('pageshow',e=>{if(e.persisted)replay()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){cancelAnimationFrame(raf);start=null;resetZoom()}
+ else if(!opened)replay()
+});
+addEventListener('orientationchange',()=>{if(!opened)replay()});
 // Sample the same ink we draw. Keep each cluster rigid and rotate it about its ink centroid.
 function makeBody(char,style,rect,w){
  const size=parseFloat(style.fontSize),glyph=document.createElement('canvas');
@@ -591,7 +531,7 @@ function step(direction){
  if(direction<0&&active===0){openIndex(false);return}
  choose(active+direction)
 }
-enter.onclick=()=>{if(!opened)complete()};
+enter.onclick=()=>openIndex(true);
 buttons.forEach((button,i)=>{
  button.onpointermove=e=>{if(e.pointerType==='mouse'&&opened)choose(i)};
  button.onfocus=()=>{if(opened&&button.matches(':focus-visible'))show(i)};
@@ -599,7 +539,7 @@ buttons.forEach((button,i)=>{
 });
 
 addEventListener('wheel',e=>{
- if(viewer.open||e.ctrlKey||!e.deltaY)return;
+ if(e.ctrlKey||!e.deltaY)return;
  e.preventDefault();
  const now=performance.now(),gap=now-lastWheel;lastWheel=now;
  if(gap>145||delta*e.deltaY<0)delta=0;
@@ -607,13 +547,24 @@ addEventListener('wheel',e=>{
  delta+=e.deltaY*(e.deltaMode?25:1);
  if(Math.abs(delta)>=35){step(Math.sign(delta));changeAt=now;delta=0}
 },{passive:false});
+function endTouch(){
+ start=null;
+ if(zoom?.touch)resetZoom()
+}
 addEventListener('touchstart',e=>{
- const p=e.touches[0];
- if(e.touches.length!==1){start=null;resetZoom();return}
- resetZoom();
- start=e.touches.length===1?{x:p.clientX,y:p.clientY,project:active,onArt:art.contains(e.target),ready:opened,across:false,drag:false,step:Math.min(114,Math.max(66,innerHeight*.12))}:null
+ endTouch();
+ if(e.touches.length!==1)return;
+ const p=e.touches[0],onArt=art.contains(e.target);
+ const g=start={x:p.clientX,y:p.clientY,project:active,onArt,ready:opened,across:false,drag:false,step:Math.min(114,Math.max(66,innerHeight*.12))};
+ if(onArt&&drawing()){
+  // A short hold distinguishes inspecting the drawing from a gallery swipe.
+  setTimeout(()=>{
+   if(start!==g||g.drag||g.across||g.project!==active)return;
+   g.inspect=inspectDrawing(g.x,g.y,true)
+  },140)
+ }
 },{passive:true});
-addEventListener('touchcancel',()=>start=null);
+addEventListener('touchcancel',endTouch);
 function dragTo(p){
  const dy=start.y-p.clientY,dx=start.x-p.clientX;
  if(start.across)return;
@@ -627,19 +578,25 @@ function dragTo(p){
 }
 addEventListener('touchmove',e=>{
  if(!start||e.touches.length!==1)return;
+ if(start.inspect){
+  if(e.cancelable)e.preventDefault();
+  const p=e.touches[0];inspectDrawing(p.clientX,p.clientY,true);
+  return
+ }
  dragTo(e.touches[0]);
  if((start.drag||start.across)&&e.cancelable)e.preventDefault()
 },{passive:false});
 addEventListener('touchend',e=>{
  if(!start||e.touches.length)return;
  const p=e.changedTouches[0],g=start,dy=g.y-p.clientY;
- if(g.ready&&opened&&g.onArt&&!g.drag&&!g.across&&Math.hypot(dy,g.x-p.clientX)<9){
-  const box=art.getBoundingClientRect(),fraction=(p.clientX-box.left)/box.width;
-  const center=fraction>.22&&fraction<.78;
+ if(g.inspect){
   if(e.cancelable)e.preventDefault();
-  swiped=performance.now();start=null;
-  if(center)openSheet();else advanceImage(fraction<.5?-1:1);
-  return
+  swiped=performance.now();endTouch();return
+ }
+ if(g.onArt&&g.ready&&!g.drag&&!g.across&&Math.hypot(dy,g.x-p.clientX)<9){
+  if(e.cancelable)e.preventDefault();
+  const box=art.getBoundingClientRect();
+  start=null;swiped=performance.now();advanceImage(p.clientX<box.left+box.width/2?-1:1);return
  }
  dragTo(p);start=null;
  if(g.across){
@@ -654,12 +611,12 @@ addEventListener('touchend',e=>{
    if(g.project===0&&dy<-60)openIndex(false);
    else if(Math.abs(dy)>22&&Math.abs(dy)<g.step/2)choose(g.project+Math.sign(dy))
   }
- }else if(!g.ready&&!opened&&Math.hypot(dy,g.x-p.clientX)<12){
-  if(e.cancelable)e.preventDefault();complete()
+ }else if(!g.ready&&mode==='ready'&&Math.hypot(dy,g.x-p.clientX)<12){
+  if(e.cancelable)e.preventDefault();openIndex(true)
  }
 },{passive:false});
 addEventListener('keydown',e=>{
- if(viewer.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(opened&&['ArrowLeft','ArrowRight'].includes(e.key)){
   e.preventDefault();advanceImage(e.key==='ArrowRight'?1:-1);return
  }
