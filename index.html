@@ -9,7 +9,9 @@
 body,h1,h2,p,figure{margin:0}
 body{background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 button{color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;appearance:none;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:1px solid;outline-offset:4px}
+#enter:focus-visible{outline:none}
+nav button:focus,nav button:focus-visible{outline:none;box-shadow:none}
+nav button:focus-visible[aria-current=true]:after{height:2px}
 header,main{position:fixed;inset:0;display:grid;place-items:center}
 header{z-index:3;background:var(--paper);transition:opacity .43s var(--ease),visibility 0s .43s}
 #enter{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(9px,1.2vw,18px)}
@@ -30,8 +32,8 @@ nav button[aria-current=true]:after{transform:scaleX(1)}
 figure{grid-area:art;position:relative;height:min(75svh,55vw,740px);user-select:none;-webkit-user-select:none}
 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .copy p{grid-area:1/1;font-family:var(--serif)}
-img,.copy p{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
-img.on,.copy p.on{opacity:1;visibility:visible;transition-delay:0s}
+figure img,.copy p{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
+figure img.on,.copy p.on{opacity:1;visibility:visible;transition-delay:0s}
 main,header{touch-action:pinch-zoom}
 @media(max-width:740px) and (orientation:portrait){
 .layout{width:88vw;grid-template-columns:100%;height:min(90svh,1050px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"nav" "art" "copy";row-gap:clamp(15px,3svh,29px)}
@@ -65,58 +67,63 @@ main,header,.open main,.open header{transition:none;transform:none}
 .forming nav button b{position:absolute;top:0;color:var(--ink);font:inherit;letter-spacing:inherit;opacity:0;will-change:transform,opacity}
 .forming figure,.forming .copy,.forming h2{opacity:var(--reveal,0)}
 .forming nav button[aria-current=true]:after{transition:none;transform:scaleX(var(--reveal,0))}
-figure button{position:absolute;inset:0 50% 0 0;touch-action:pinch-zoom}
-figure button:last-child{inset:0 0 0 50%}
-figure{overflow:hidden}
-figure img{transition-property:opacity,visibility,transform;transition-duration:.2s,0s,.23s;transition-timing-function:ease,linear,var(--ease)}
-figure img:not(.on){transition-delay:0s,.2s,0s}
-figure.magnifying img.on{transition:transform .12s ease-out}
-figure.magnifying button{cursor:crosshair}
-@media(prefers-reduced-motion:reduce){figure img{transition:none!important}}
-figure,figure button{-webkit-touch-callout:none}
-figure.inspectable,figure.inspectable button{touch-action:none}
-figure.magnifying img.on{transition:transform .085s ease-out}
-@media(prefers-reduced-motion:reduce){figure.magnifying img.on{transition:none}}
+figure{overflow:hidden;-webkit-touch-callout:none}
+figure,#detail,figure *,#detail *{caret-color:transparent;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+figure{cursor:pointer;touch-action:pinch-zoom;outline:none}
+figure:focus-visible{outline:none}
+main:has(figure:focus-visible) nav button[aria-current=true]:after{height:3px}
+figure img.plan-turn,#detail img.plan-turn{rotate:180deg}
+figure img{transition:opacity .2s ease,visibility 0s .2s,transform .23s ease}
+figure img.on{transition-delay:0s}
+figure.magnifying img.on{transition:transform .14s ease-out}
+#detail{position:fixed;inset:0;margin:0;padding:0;border:0;outline:0;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#fff;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
+#detail img{inset:0 auto auto 0;opacity:1;visibility:visible;max-width:none;max-height:none;transition:none;pointer-events:none}
+:root{
+ --previous:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M23 14H5m8-8-8 8 8 8' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M23 14H5m8-8-8 8 8 8' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") 14 14,pointer;
+ --next:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M5 14H23m-8-8 8 8-8 8' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M5 14H23m-8-8 8 8-8 8' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") 14 14,pointer;
+}
+#detail::backdrop{background:transparent}
+#detail{
+ --side:10%;
+ --top:3.5%;
+ --bottom:19.24575%;
+}
+#stage{position:absolute;inset:var(--top) var(--side) var(--bottom);overflow:hidden;pointer-events:none}
+#project-name{position:absolute;left:max(3vw,20px,env(safe-area-inset-left));bottom:max(3dvh,20px,calc(6px + env(safe-area-inset-bottom)));font:400 clamp(20px,1.8vw,30px)/1.12 var(--serif);letter-spacing:-.038em;pointer-events:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em}
+@media(max-width:740px) and (orientation:portrait){
+ #detail{--side:4%;--top:max(5%,env(safe-area-inset-top));--bottom:27.82239%}
+ #project-name{left:6vw}
+}
+@media(max-height:520px){
+ #project-name{font-size:17px;bottom:max(13px,env(safe-area-inset-bottom))}
+}
 </style></head>
 <body>
 <header><button id="enter" aria-label="new material, Jaroslav Herrera. View projects"><strong>new material</strong><i>Jaroslav Herrera</i></button></header>
 <main inert><div class="layout">
 <nav aria-label="Projects"><div class="group"><h2>architecture</h2><button aria-controls="image2 intro2">outpost</button><button aria-controls="image0 intro0">hybrid</button><button aria-controls="image1 intro1">hyperobject</button></div><div class="group"><h2>visual studies</h2><button aria-controls="image3 intro3">zebra</button><button aria-controls="image4 intro4">artificial sketches</button></div></nav>
-<figure><img id="image2" alt="Sculptural furniture on a rust colored plinth" decoding="async" fetchpriority="high" src="images/p0-0.webp">
+<figure tabindex="0" role="button" aria-label="Open full-screen image" aria-haspopup="dialog"><img id="image2" alt="Sculptural furniture on a rust colored plinth" decoding="async" fetchpriority="high" src="images/p0-0.webp">
 <img id="image0" alt="White model threaded with green piping" decoding="async" data-src="images/p1-0.webp">
 <img id="image1" alt="Dark monolithic form on a field of rubble" decoding="async" data-src="images/p2-0.webp">
 <img id="image3" alt="Pale botanical and animal forms intertwined" decoding="async" data-src="images/p3-0.webp">
 <img id="image4" alt="Pink rectangles across a pale cyan architectural drawing" decoding="async" data-src="images/p4-0.webp">
-<button aria-label="Previous image"></button><button aria-label="Next image"></button></figure>
+</figure>
 <div class="copy" aria-live="polite"><p id="intro2">Patagonia has become a nomad’s land as well as an escape for the very wealthy. Outpost investigates the role of a home in Patagonia, beginning at the human scale with furniture. Digital modeling, artificial rendering, and artificial photography explore the ambiguity between object and architecture. Abstraction begins with absurdity, through the medium of potatoes.</p>
 <p id="intro0">Hybrid addresses conditions of division by reimagining the abandoned Lincoln Heights city jail as an architecture of convergence. A structure once defined by separation is transformed through formal and systemic integration, where building systems are exposed and allowed to intersect. Through this hybridity, the project reframes efficiency and aesthetics as collective, spatial, and cultural expression.</p>
 <p id="intro1">New media today operates less as a tool we use and more as an environment we inhabit. Screens, simulations, algorithms, immersive installations, and networked data systems do not simply represent the world. They filter, amplify, and reframe how we perceive it.</p>
 <p id="intro3">Zebra is a visual study exploring hybridity through the fusion of botanical and animal forms. A plant specimen sourced from LA’s Flower District is digitally combined with a crocodile model, producing a composite organism that blurs distinctions between species. Through sculptural refinement and material continuity, the study investigates how contrast can generate coherence rather than opposition.</p>
 <p id="intro4">What happens to the drawing we didn’t choose? Two iterations of the same drawing come back to us from the black box. Almost like lost twins. How do we decide which one gets to live on? Maybe it’s the concentration of mass. Maybe one isn’t atmospheric enough. Or maybe we just like the other one better. Sometimes there is no reason.</p>
 </div>
-</div></main>
+</div></main><dialog id="detail" aria-label="Image viewer. Pinch or scroll to zoom. Click left or right to browse. Click the center or margin, or press Escape, to close."><div id="stage"><img alt="" draggable="false"></div><p id="project-name" aria-live="polite"></p></dialog>
 <script type="application/json" id="frames">[[["images/p0-1.webp","Small sculptural objects"],["images/p0-2.webp","Black fibers in detail"],["images/p0-3.webp","Rounded black seat on polished spheres"],["images/p0-4.webp","Low upholstered form"],["images/p0-5.webp","Upholstery detail"],["images/p0-6.webp","Fine strands of black fur"],["images/p0-7.webp","Silver sculptural seat"],["images/p0-8.webp","Black and white vessel"],["images/p0-9.webp","Angled objects on a textured pedestal"],["images/p0-10.webp","Objects seen from above"],["images/p0-11.webp","Section drawing"],["images/p0-12.webp","Fur covered object"],["images/p0-13.webp","Interior with fireplace"],["images/p0-14.webp","Bedroom facing the mountains"],["images/p0-15.webp","Long table from above"],["images/p0-16.webp","Pale fibers in detail"],["images/p0-17.webp","Chair study"]],[["images/p1-1.webp","Botanical study"],["images/p1-2.webp","Two massing models"],["images/p1-3.webp","Vertical massing model"],["images/p1-4.webp","Los Angeles site map"],["images/p1-5.webp","Site analysis diagrams"],["images/p1-6.webp","Color coded building systems"],["images/p1-7.webp","Aerial site rendering"],["images/p1-8.webp","Ground floor plan"],["images/p1-9.webp","Overhead model detail"],["images/p1-10.webp","Longitudinal section"],["images/p1-11.webp","Physical model from the front"],["images/p1-12.webp","Physical model from the side"]],[["images/p2-1.webp","Diorama with rock and equipment"],["images/p2-2.webp","Exploded program diagram"],["images/p2-3.webp","Three massing studies"],["images/p2-4.webp","Exposed frame model"],["images/p2-5.webp","Dark exterior detail"],["images/p2-6.webp","Structural axonometric"],["images/p2-7.webp","Museum in its urban context"],["images/p2-8.webp","Robotic arms framing an exhibit"],["images/p2-9.webp","Angular passage"],["images/p2-10.webp","Suspended volume among trees"],["images/p2-11.webp","Illuminated walls beneath the volume"]],[["images/p3-1.webp","Second view of the plant and crocodile study"]],[["images/p4-1.webp","Red drawing"],["images/p4-2.webp","Green drawing"],["images/p4-3.webp","Orange and cyan drawing"],["images/p4-4.webp","Layered blue and green drawing"],["images/p4-5.webp","Pale line drawing"],["images/p4-6.webp","Open sketchbook"]]]</script>
 <script>
 const intro=document.querySelector('header'),index=document.querySelector('main'),enter=document.querySelector('#enter');
-const buttons=[...document.querySelectorAll('nav button')],images=[...document.images],texts=[...document.querySelectorAll('.copy p')];
+const buttons=[...document.querySelectorAll('nav button')],images=[...document.querySelectorAll('figure img')],texts=[...document.querySelectorAll('.copy p')];
 let opened=false,selected=0,active=-1,lastWheel=-Infinity,changeAt=-Infinity,delta=0,start=null,swiped=-Infinity;
 const frames=JSON.parse(document.getElementById('frames').textContent);
 const covers=images.map(im=>[im.dataset.src||im.getAttribute('src'),im.alt]);
 const positions=images.map(()=>0);
 const art=document.querySelector('figure');
-function detailURL(){
- const url=frames[active]?.[positions[active]-1]?.[0];
- return ['images/p0-11.webp','images/p1-8.webp','images/p1-10.webp'].includes(url)?url.replace('.webp','-detail.webp'):''
-}
-function requestDetail(){
- const img=images[active],url=detailURL();
- if(!url||img.getAttribute('src')===url||img.dataset.loading===url)return;
- img.dataset.loading=url;
- const source=img.src,full=new Image();
- full.onload=()=>{delete img.dataset.loading;if(img.src===source)img.src=url};
- full.onerror=()=>delete img.dataset.loading;
- full.src=url
-}
 let nextTimer,neighbor;
 function warmNext(){
  clearTimeout(nextTimer);
@@ -127,7 +134,7 @@ function warmNext(){
   neighbor=new Image();neighbor.fetchPriority='low';neighbor.src=next[0]
  },420)
 }
-let zoom=null;
+
 function isDrawing(){
  const n=positions[active];
  return (active===0&&n===11)||(active===1&&[4,5,6,8,10].includes(n))||
@@ -135,41 +142,275 @@ function isDrawing(){
 }
 function drawing(){return opened&&isDrawing()}
 function setDrawingMode(){art.classList.toggle('inspectable',isDrawing())}
+const dialog=document.querySelector('#detail'),photo=dialog.querySelector('img');
+// Arrow navigation should never leave a selection inside the gallery.
+function clearGalleryCaret(){
+ const sel=window.getSelection();
+ if(!sel||!sel.rangeCount)return;
+ const inside=node=>node&&(art.contains(node)||dialog.contains(node));
+ if(sel.isCollapsed||inside(sel.anchorNode)||inside(sel.focusNode))sel.removeAllRanges()
+}
+function preventCaret(e){
+ if(e.pointerType==='mouse'&&e.button===0)e.preventDefault();
+ clearGalleryCaret()
+}
+for(const area of [art,dialog]){
+ area.addEventListener('pointerdown',preventCaret);
+ area.addEventListener('selectstart',e=>e.preventDefault())
+}
+function isPlan(){return active===1&&positions[active]===8}
+// The CSS rotation also turns the local translation axes.
+function axis(img){return img.classList.contains('plan-turn')?-1:1}
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const density=()=>Math.max(1,window.devicePixelRatio||1);
+const detailSources={"4-1": "images/p4-1-detail.webp", "4-2": "images/p4-2-detail.webp", "1-4": "images/p1-4-detail.webp", "2-3": "images/p2-3-detail.webp", "4-4": "images/p4-4-detail.webp", "4-6": "images/p4-6-detail.webp", "1-5": "images/p1-5-detail.webp", "4-5": "images/p4-5-detail.webp", "1-6": "images/p1-6-detail.webp", "2-2": "images/p2-2-detail.webp", "4-3": "images/p4-3-detail.webp", "0-11": "images/p0-11-detail.webp", "2-6": "images/p2-6-detail.webp", "0-0": "images/p0-0-detail.webp", "1-8": "images/p1-8-detail.webp", "1-10": "images/p1-10-detail.webp", "4-0": "images/p4-0-detail.webp"};
+function detailURL(){return detailSources[active+'-'+positions[active]]||''}
+let zoom=null,sequence=0,view=null;
 function resetZoom(){
- if(!zoom)return;
- zoom.img.style.removeProperty('transform');
- art.classList.remove('magnifying');
- zoom=null
+ if(zoom)zoom.img.style.removeProperty('transform');
+ zoom=null;art.classList.remove('magnifying')
 }
-function moveZoom(x,y){
- const z=zoom;
- z.x=Math.max(-z.mx,Math.min(z.mx,x));
- z.y=Math.max(-z.my,Math.min(z.my,y));
- z.img.style.transform='translate3d('+z.x+'px,'+z.y+'px,0) scale('+z.scale+')'
-}
-function inspectDrawing(x,y,touch){
- if(!drawing())return false;
- const img=images[active],b=art.getBoundingClientRect();
- if(!img.complete||!img.naturalWidth)return false;
- const fit=Math.min(b.width/img.naturalWidth,b.height/img.naturalHeight);
- const w=img.naturalWidth*fit,h=img.naturalHeight*fit;
- const dx=x-b.left-b.width/2,dy=y-b.top-b.height/2;
- if(!zoom&&(Math.abs(dx)>w/2||Math.abs(dy)>h/2))return false;
- if(!zoom){
-  requestDetail();
-  const scale=touch?(w>2*h?4.5:2.8):3.6;
-  zoom={img,touch,scale,mx:Math.max(0,(scale*w-b.width)/2),my:Math.max(0,(scale*h-b.height)/2)};
-  art.classList.add('magnifying')
+// Measure the visible picture, not the empty bands around a contained image.
+function imageZone(e,large){
+ const b=(large?stage:art).getBoundingClientRect();
+ let l=b.left,r=b.left+b.width,t=b.top,d=b.top+b.height;
+ if(large){
+  const p=photo.getBoundingClientRect();
+  l=Math.max(l,p.left);r=Math.min(r,p.right);
+  t=Math.max(t,p.top);d=Math.min(d,p.bottom)
+ }else{
+  const img=images[active];
+  if(img.naturalWidth&&img.naturalHeight){
+   const fit=Math.min(b.width/img.naturalWidth,b.height/img.naturalHeight);
+   const k=zoom?.applied||1;
+   const dx=Math.max(0,(b.width-img.naturalWidth*fit*k)/2);
+   const dy=Math.max(0,(b.height-img.naturalHeight*fit*k)/2);
+   l+=dx;r-=dx;t+=dy;d-=dy
+  }
  }
- const finger=touch?Math.min(38,h*.13):0;
- moveZoom(-2*dx/w*zoom.mx,-2*(dy+finger)/h*zoom.my);
+ if(e.clientX<l||e.clientX>r||e.clientY<t||e.clientY>d||r<=l)return null;
+ const u=(e.clientX-l)/(r-l);
+ return u<.29?-1:u>.71?1:0
+}
+function hint(el,side){
+ el.style.cursor=side===null?'default':side<0?'var(--previous)':side>0?'var(--next)':'pointer'
+}
+let slideDelta=0,lastSlide=-Infinity,lastScroll=-Infinity;
+function browseWheel(e){
+ const x=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.shiftKey?e.deltaY:0;
+ if(!x||e.ctrlKey)return false;
+ const now=performance.now();
+ if(now-lastScroll>160||slideDelta*x<0)slideDelta=0;
+ lastScroll=now;
+ if(now-lastSlide<240)return true;
+ slideDelta+=x*(e.deltaMode?30:1);
+ if(Math.abs(slideDelta)>=32){
+  const dir=Math.sign(slideDelta);
+  if(dialog.open)turnPage(dir);else advanceImage(dir);
+  lastSlide=now;slideDelta=0
+ }
  return true
 }
+function soften(img){
+ if(!reduced.matches&&img.animate)img.animate([{opacity:.52},{opacity:1}],{duration:180,easing:'ease-out'})
+}
+
+function wheelFactor(e){
+ const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?360:1);
+ return Math.exp(-clamp(dy,-380,380)*(e.ctrlKey ? .009 : .0025))
+}
+function previewPaint(){
+ const z=zoom;if(!z)return;
+ const img=z.img,b=art.getBoundingClientRect();
+ if(!img.complete||!img.naturalWidth)return;
+ const fit=Math.min(b.width/img.naturalWidth,b.height/img.naturalHeight);
+ const cap=Math.max(1,1/(density()*fit));
+ const k=Math.min(z.request,cap);z.applied=k;
+ if(!img.dataset.loading)z.request=k;
+ const mx=Math.max(0,(img.naturalWidth*fit*k-b.width)/2);
+ const my=Math.max(0,(img.naturalHeight*fit*k-b.height)/2);
+ const x=clamp(-(z.x-b.left-b.width/2)*(k-1),-mx,mx)*axis(img);
+ const y=clamp(-(z.y-b.top-b.height/2)*(k-1),-my,my)*axis(img);
+ img.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+k+')'
+}
+art.addEventListener('wheel',e=>{
+ if(!opened||dialog.open)return;
+ e.preventDefault();e.stopPropagation();
+ if(browseWheel(e)||!e.deltaY)return;
+ const img=images[active];
+ if(!img.complete||!img.naturalWidth)return;
+ const k=clamp((zoom?.request||1)*wheelFactor(e),1,12);
+ if(k<=1.001){resetZoom();return}
+ zoom={img,x:e.clientX,y:e.clientY,request:k};
+ art.classList.add('magnifying');
+ const url=detailURL();
+ if(url&&img.getAttribute('src')!==url&&img.dataset.loading!==url){
+  const source=img.src,full=new Image();
+  img.dataset.loading=url;
+  full.onload=()=>{
+   delete img.dataset.loading;
+   if(zoom?.img===img&&img.src===source&&detailURL()===url){
+    img.addEventListener('load',previewPaint,{once:true});img.src=url
+   }
+  };
+  full.onerror=()=>delete img.dataset.loading;
+  full.src=url
+ }
+ previewPaint()
+},{passive:false});
 art.onpointermove=e=>{
- if(e.pointerType==='mouse'&&!zoom?.touch)inspectDrawing(e.clientX,e.clientY,false)
+ if(e.pointerType==='mouse'&&opened)hint(art,imageZone(e,false));
+ if(zoom&&e.pointerType==='mouse'){zoom.x=e.clientX;zoom.y=e.clientY;previewPaint()}
 };
-art.onpointerleave=()=>{if(!zoom?.touch)resetZoom()};
-addEventListener('resize',resetZoom);
+art.onpointerleave=resetZoom;
+const stage=document.getElementById('stage'),caption=document.getElementById('project-name');
+let restoringFocus=false,closing=false,flight=null,fade=null;
+function transitionDetail(leaving){
+ if(reduced.matches||!stage.animate||!view)return null;
+ const r=art.getBoundingClientRect(),b=stage.getBoundingClientRect(),v=view;
+ const x=r.left+r.width/2-b.left-b.width/2,y=r.top+r.height/2-b.top-b.height/2;
+ const ratio=Math.min(1,r.width/(v.nw*v.fit),r.height/(v.nh*v.fit));
+ const from=v.s>v.fit+.001?'scale(.975)':'translate('+x+'px,'+y+'px) scale('+ratio+')';
+ const opts={duration:leaving?310:430,easing:'cubic-bezier(.22,.68,.24,1)'};
+ flight?.cancel();fade?.cancel();
+ flight=stage.animate([{transform:leaving?'none':from},{transform:leaving?from:'none'}],opts);
+ fade=dialog.animate([{opacity:leaving?1:0},{opacity:leaving?0:1}],opts);
+ return fade
+}
+const points=new Map();
+let gesture=null,pinched=false,moved=false,paintID=0;
+function paint(){
+ paintID=0;if(!view)return;
+ const v=view,w=v.nw*v.s,h=v.nh*v.s;
+ const mx=Math.max(0,(w-v.w)/2),my=Math.max(0,(h-v.h)/2);
+ v.x=clamp(v.x,-mx,mx);v.y=clamp(v.y,-my,my);
+ photo.style.width=w+'px';photo.style.height=h+'px';
+ photo.style.transform='translate3d('+(((v.w-w)/2+v.x)*axis(photo))+'px,'+(((v.h-h)/2+v.y)*axis(photo))+'px,0)';
+ dialog.classList.toggle('panning',v.s>v.fit+.0001)
+}
+function schedulePaint(){if(!paintID)paintID=requestAnimationFrame(paint)}
+function fitImage(nw,nh,preserve=false){
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(!nw||!nh||!w||!h)return;
+ const max=1/density(),fit=Math.min(w/nw,h/nh,max);
+ const old=preserve&&view;
+ view={nw,nh,w,h,fit,max,s:old&&old.s>old.fit?clamp(old.s*old.nw/nw,fit,max):fit,x:old?old.x:0,y:old?old.y:0};
+ paint()
+}
+function display(first=false){
+ caption.textContent=labels[active];
+ const token=++sequence,img=images[active],url=detailURL();
+ points.clear();gesture=null;view=null;photo.alt=img.alt;
+ if(first)photo.style.visibility='hidden';
+ function put(src,upgrade){
+  if(sequence!==token||!dialog.open)return;
+  photo.onload=()=>{
+   if(sequence!==token||!dialog.open)return;
+   photo.classList.toggle('plan-turn',isPlan());
+   fitImage(photo.naturalWidth,photo.naturalHeight,upgrade);if(points.size)rebase();
+   photo.style.visibility='visible';
+   if(first&&!upgrade)transitionDetail(false);else if(!upgrade)soften(photo);
+   if(url&&!upgrade&&src!==url){
+    const full=new Image();
+    full.onload=()=>put(url,true);full.src=url
+   }
+  };
+  photo.src=src
+ }
+ put(img.getAttribute('src'),false)
+}
+function expand(){
+ if(!opened||dialog.open)return;
+ start=null;resetZoom();dialog.showModal();display(true)
+}
+function dismiss(immediate=false){
+ if(closing&&!immediate)return;
+ sequence++;points.clear();gesture=null;start=null;
+ const motion=immediate?null:transitionDetail(true);
+ if(motion){closing=true;motion.onfinish=finishDismiss}
+ else finishDismiss()
+}
+function finishDismiss(){
+ closing=false;flight?.cancel();fade?.cancel();flight=fade=null;
+ sequence++;points.clear();gesture=null;view=null;start=null;
+ photo.onload=null;photo.removeAttribute('src');
+ if(dialog.open){
+  restoringFocus=true;dialog.close();
+  if(buttons.includes(document.activeElement))buttons[active].focus({preventScroll:true});
+  restoringFocus=false
+ }
+ swiped=performance.now()
+}
+function turnPage(dir){if(closing)return;flight?.cancel();advanceImage(dir);display()}
+function zoomAround(s,x,y){
+ if(!view)return;
+ const v=view,next=clamp(s,v.fit,v.max),ratio=next/v.s;
+ v.x=x-(x-v.x)*ratio;v.y=y-(y-v.y)*ratio;v.s=next;schedulePaint()
+}
+function center(){
+ const b=stage.getBoundingClientRect();
+ return {x:b.left+b.width/2,y:b.top+b.height/2}
+}
+function midpoint(){
+ const [a,b=a]=points.values(),c=center();
+ return {x:(a.x+b.x)/2-c.x,y:(a.y+b.y)/2-c.y,d:Math.hypot(b.x-a.x,b.y-a.y)}
+}
+dialog.oncontextmenu=e=>{
+ if(view&&imageZone(e,true)!==null){e.preventDefault();turnPage(1)}
+};
+function rebase(){
+ if(view&&points.size)gesture={...midpoint(),s:view.s,ox:view.x,oy:view.y}
+}
+dialog.onpointerdown=e=>{
+ if(closing||!view||e.button!==0)return;
+ dialog.setPointerCapture(e.pointerId);
+ points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ pinched=points.size>1;moved=pinched;rebase()
+};
+dialog.onpointermove=e=>{
+ if(!view)return;
+ if(!points.has(e.pointerId)||!gesture){
+  if(e.pointerType==='mouse'){
+   const side=imageZone(e,true);
+   if(side!==null&&view.s>view.fit+.0001)dialog.style.cursor='grab';
+   else hint(dialog,side)
+  }
+  return
+ }
+ points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ const p=midpoint(),g=gesture;
+ if(Math.hypot(p.x-g.x,p.y-g.y)>5)moved=true;
+ if(!moved)return;
+ view.s=clamp(g.d?g.s*p.d/g.d:g.s,view.fit,view.max);
+ view.x=p.x-(g.x-g.ox)*view.s/g.s;
+ view.y=p.y-(g.y-g.oy)*view.s/g.s;
+ schedulePaint()
+};
+dialog.onpointerup=e=>{
+ if(!points.delete(e.pointerId)||!view||!gesture)return;
+ if(points.size){moved=true;rebase();return}
+ const c=center(),dx=e.clientX-c.x-gesture.x,dy=e.clientY-c.y-gesture.y;
+ gesture=null;
+ if(!moved&&Math.hypot(dx,dy)<7){
+  const side=e.pointerType==='mouse'?imageZone(e,true):0;
+  if(side)turnPage(side);else dismiss()
+ }
+ else if(!pinched&&view.s<=view.fit+.0001&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)turnPage(dx<0?1:-1)
+};
+dialog.onpointercancel=()=>{points.clear();gesture=null};
+dialog.oncancel=e=>{e.preventDefault();dismiss()};
+dialog.addEventListener('wheel',e=>{
+ e.preventDefault();e.stopPropagation();
+ if(!closing&&browseWheel(e))return;
+ if(view&&!closing){
+  const c=center();
+  zoomAround(view.s*wheelFactor(e),e.clientX-c.x,e.clientY-c.y)
+ }
+},{passive:false});
+for(const type of ['gesturestart','gesturechange','gestureend'])dialog.addEventListener(type,e=>e.preventDefault(),{passive:false});
+addEventListener('resize',()=>{
+ resetZoom();if(dialog.open&&view){points.clear();fitImage(view.nw,view.nh)}
+});
 
 function advanceImage(step){
  resetZoom();
@@ -177,16 +418,20 @@ function advanceImage(step){
  const i=active,total=frames[i].length+1;
  const n=positions[i]=(positions[i]+step+total)%total;
  setDrawingMode();const image=images[i];
+ image.classList.toggle('plan-turn',isPlan());
  const [src,caption]=n?frames[i][n-1]:covers[i];
  image.alt=labels[i]+', '+(n+1)+' of '+total+'. '+caption;
+ if(!dialog.open)image.addEventListener('load',()=>soften(image),{once:true});
  image.src=src;warmNext();
 }
-art.querySelectorAll('button').forEach((control,i)=>{
- control.onclick=e=>{
-  if(e.detail===0||performance.now()-swiped>300)advanceImage(i?1:-1)
- }
-});
-
+art.onclick=e=>{
+ if(!opened||dialog.open||e.detail&&e.pointerType!=='mouse'&&performance.now()-swiped<320)return;
+ const side=e.detail&&e.pointerType!=='touch'?imageZone(e,false):0;
+ if(side)advanceImage(side);else expand()
+};
+art.oncontextmenu=e=>{
+ if(opened&&imageZone(e,false)!==null){e.preventDefault();advanceImage(1)}
+};
 function show(i){
  if(active===i)return;
  resetZoom();active=i;setDrawingMode();
@@ -236,7 +481,7 @@ function complete(){
 function openIndex(open){
  if(!open){
   resetZoom();
-  positions.fill(0);
+  positions.fill(0);images[1].classList.remove('plan-turn');
   images.forEach((img,i)=>{if(img.hasAttribute('src'))img.src=covers[i][0];img.alt=covers[i][1]});
   finishMotion();opened=false;intro.inert=false;index.inert=true;
   document.body.classList.remove('open');choose(0);setDrawingMode();delta=0;present();return
@@ -246,6 +491,7 @@ function openIndex(open){
  if(reduced.matches)complete();else fall()
 }
 function replay(){
+ if(dialog.open)dismiss(true);
  start=null;lastWheel=changeAt=swiped=-Infinity;openIndex(false)
 }
 addEventListener('pageshow',e=>{if(e.persisted)replay()});
@@ -528,18 +774,20 @@ function step(direction){
   else if(mode==='assembling'||mode==='falling')openIndex(false);
   return
  }
- if(direction<0&&active===0){openIndex(false);return}
+ if(direction<0&&active===0)return;
  choose(active+direction)
 }
 enter.onclick=()=>openIndex(true);
 buttons.forEach((button,i)=>{
  button.onpointermove=e=>{if(e.pointerType==='mouse'&&opened)choose(i)};
- button.onfocus=()=>{if(opened&&button.matches(':focus-visible'))show(i)};
+ button.onfocus=()=>{if(opened&&!restoringFocus&&button.matches(':focus-visible'))choose(i)};
  button.onclick=()=>{if(performance.now()-swiped>300)choose(i)}
 });
 
 addEventListener('wheel',e=>{
- if(e.ctrlKey||!e.deltaY)return;
+ if(dialog.open||e.ctrlKey)return;
+ if(opened&&browseWheel(e)){e.preventDefault();return}
+ if(!e.deltaY)return;
  e.preventDefault();
  const now=performance.now(),gap=now-lastWheel;lastWheel=now;
  if(gap>145||delta*e.deltaY<0)delta=0;
@@ -547,22 +795,12 @@ addEventListener('wheel',e=>{
  delta+=e.deltaY*(e.deltaMode?25:1);
  if(Math.abs(delta)>=35){step(Math.sign(delta));changeAt=now;delta=0}
 },{passive:false});
-function endTouch(){
- start=null;
- if(zoom?.touch)resetZoom()
-}
+function endTouch(){start=null}
 addEventListener('touchstart',e=>{
  endTouch();
- if(e.touches.length!==1)return;
- const p=e.touches[0],onArt=art.contains(e.target);
- const g=start={x:p.clientX,y:p.clientY,project:active,onArt,ready:opened,across:false,drag:false,step:Math.min(114,Math.max(66,innerHeight*.12))};
- if(onArt&&drawing()){
-  // A short hold distinguishes inspecting the drawing from a gallery swipe.
-  setTimeout(()=>{
-   if(start!==g||g.drag||g.across||g.project!==active)return;
-   g.inspect=inspectDrawing(g.x,g.y,true)
-  },140)
- }
+ if(dialog.open||e.touches.length!==1)return;
+ const p=e.touches[0];
+ start={x:p.clientX,y:p.clientY,project:active,onArt:art.contains(e.target),ready:opened,across:false,drag:false,step:Math.min(114,Math.max(66,innerHeight*.12))}
 },{passive:true});
 addEventListener('touchcancel',endTouch);
 function dragTo(p){
@@ -578,25 +816,15 @@ function dragTo(p){
 }
 addEventListener('touchmove',e=>{
  if(!start||e.touches.length!==1)return;
- if(start.inspect){
-  if(e.cancelable)e.preventDefault();
-  const p=e.touches[0];inspectDrawing(p.clientX,p.clientY,true);
-  return
- }
  dragTo(e.touches[0]);
  if((start.drag||start.across)&&e.cancelable)e.preventDefault()
 },{passive:false});
 addEventListener('touchend',e=>{
  if(!start||e.touches.length)return;
  const p=e.changedTouches[0],g=start,dy=g.y-p.clientY;
- if(g.inspect){
-  if(e.cancelable)e.preventDefault();
-  swiped=performance.now();endTouch();return
- }
  if(g.onArt&&g.ready&&!g.drag&&!g.across&&Math.hypot(dy,g.x-p.clientX)<9){
   if(e.cancelable)e.preventDefault();
-  const box=art.getBoundingClientRect();
-  start=null;swiped=performance.now();advanceImage(p.clientX<box.left+box.width/2?-1:1);return
+  start=null;swiped=performance.now();expand();return
  }
  dragTo(p);start=null;
  if(g.across){
@@ -615,15 +843,42 @@ addEventListener('touchend',e=>{
   if(e.cancelable)e.preventDefault();openIndex(true)
  }
 },{passive:false});
+// Capture Enter before native title-button activation or dialog defaults.
+window.addEventListener('keydown',e=>{
+ if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key!=='Enter'&&e.code!=='NumpadEnter')return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(e.repeat||closing)return;
+ if(dialog.open){dismiss();return}
+ if(!opened)complete();
+ expand()
+},true);
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(opened&&e.key.startsWith('Arrow'))clearGalleryCaret();
+ if(!dialog.open&&opened&&(e.key===' '&&e.target===art)){
+  e.preventDefault();if(!e.repeat)expand();return
+ }
+ if(dialog.open){
+  e.preventDefault();if(closing)return;
+  if(e.key==='Escape'||e.key===' '){if(!e.repeat)dismiss()}
+  else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+   const next=clamp(active+(e.key==='ArrowUp'?-1:1),0,buttons.length-1);
+   if(next!==active){choose(next);display()}
+  }
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight')turnPage(e.key==='ArrowRight'?1:-1);
+  else if(view&&['+','=','-','0'].includes(e.key))zoomAround(e.key==='0'?view.fit:view.s*(e.key==='-' ? .8 : 1.25),0,0);
+  return
+ }
  if(opened&&['ArrowLeft','ArrowRight'].includes(e.key)){
   e.preventDefault();advanceImage(e.key==='ArrowRight'?1:-1);return
  }
  if(zoom&&e.key==='Escape'){e.preventDefault();resetZoom();return}
  if(e.key==='Escape'||e.key==='Home'){e.preventDefault();openIndex(false);return}
  if(['ArrowDown','ArrowRight','PageDown','ArrowUp','ArrowLeft','PageUp'].includes(e.key)){
-  e.preventDefault();step(['ArrowDown','ArrowRight','PageDown'].includes(e.key)?1:-1);
+  e.preventDefault();
+  const dir=['ArrowDown','ArrowRight','PageDown'].includes(e.key)?1:-1;
+  if(opened)choose(active+dir);else step(dir);
   if(opened&&buttons.includes(document.activeElement))buttons[active].focus({preventScroll:true})
  }
 });
