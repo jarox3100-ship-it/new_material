@@ -336,54 +336,69 @@ function release(items){
   }
   return slots
  });
- // Split the floor from left to right. Each original takes only one path.
+ // Match like letters where possible, with a preference for nearby flight paths.
  const pool=items.slice().sort((a,b)=>a.x-b.x);
- const count=rows.reduce((n,row)=>n+row.length,0);
- let used=0,seen=0;
+ const all=rows.flat(),targets=[];
+ let seen=0,used=0;
  rows.forEach((row,r)=>{
   seen+=row.length;
-  const n=Math.round(pool.length*seen/count)-used;
-  for(let i=0;i<n;i++){
-   const t=row[Math.round(i*(row.length-1)/(n-1))],a=pool[used++];
-   t.src=a;
-   t.angle=Math.atan2(Math.sin(a.angle),Math.cos(a.angle));
-   t.ratio=parseFloat(a.glyph.style.fontSize)/t.size
-  }
-  // New letters emerge between their neighbors once the row has opened up.
+  const n=Math.round(pool.length*seen/all.length)-used;
+  used+=n;
   row.forEach((t,i)=>{
-   if(!t.src){
-    let l=i-1,j=i+1;
-    while(!row[l].src)l--;
-    while(!row[j].src)j++;
-    const a=row[l],b=row[j],f=(t.x-a.x)/(b.x-a.x);
-    t.srcX=a.src.x+(b.src.x-a.src.x)*f;
-    t.srcY=a.src.y+(b.src.y-a.src.y)*f
-   }
+   t.row=r;t.index=i;
+   const phase=i*2.37+r*1.61;
+   t.delay=54+40*r+31*Math.sin(phase);
+   t.duration=1170+48*Math.cos(phase*.71);
+   t.bend=Math.min(46,innerWidth*.057)*Math.sin(phase*.64+r);
+   t.lift=Math.min(70,innerHeight*.083)*(.68+.32*Math.cos(phase));
    buttons[r].append(t.letter)
-  })
+  });
+  for(let i=0;i<n;i++)targets.push(row[Math.round(i*(row.length-1)/(n-1))])
+ });
+ targets.sort((a,b)=>a.x-b.x+(a.row-b.row)*a.size*1.45);
+ pool.forEach((a,i)=>{
+  const char=a.glyph.textContent.toLowerCase();
+  let pick=0;
+  for(let j=1;j<Math.min(4,targets.length);j++){
+   if(targets[pick].letter.textContent===char)break;
+   if(targets[j].letter.textContent===char)pick=j
+  }
+  const t=targets.splice(pick,1)[0];
+  t.src=a;t.sx=a.x;t.sy=a.y;
+  t.angle=Math.atan2(Math.sin(a.angle),Math.cos(a.angle));
+  t.ratio=parseFloat(a.glyph.style.fontSize)/t.size
+ });
+ for(const row of rows)row.forEach((t,i)=>{
+  if(t.src)return;
+  let l=i-1,j=i+1;
+  while(!row[l].src)l--;
+  while(!row[j].src)j++;
+  const a=row[l],b=row[j],f=(t.x-a.x)/(b.x-a.x);
+  t.sx=a.sx+(b.sx-a.sx)*f;
+  t.sy=a.sy+(b.sy-a.sy)*f;
+  t.angle=.55*Math.sin(i*2.1+t.row);
+  t.bend=(a.bend+b.bend)*.5
  });
  const start=performance.now();
- const ease=v=>{const t=Math.max(0,Math.min(1,v));return t*t*t*(10+t*(6*t-15))};
+ const ease=v=>smooth(Math.max(0,Math.min(1,v)));
  function rise(now){
   const elapsed=now-start;
-  rows.forEach((row,r)=>{
-   const u=(elapsed-78*r)/1160;
-   const ky=ease(u/.96),kx=ease((u-.04)/.96);
-   const turn=1-ease(u/.65),mix=ease((u-.29)/.28),fill=ease((u-.58)/.32);
-   for(const t of row){
-    const a=t.src,angle=a?t.angle*turn:0;
-    const x=((a?a.x:t.srcX)-t.x)*(1-kx),y=((a?a.y:t.srcY)-t.y)*(1-ky);
-    if(a){
-     const scale=1+(1/t.ratio-1)*ease(u/.54);
-     a.glyph.style.opacity=1-mix;
-     a.glyph.style.transform='translate3d('+(t.x+x)+'px,'+(t.y+y)+'px,0) translate(-50%,-50%) rotate('+angle+'rad) scale('+scale+')'
-    }
-    const scale=a ? .86+.14*ease((u-.43)/.5):.72+.28*fill;
-    t.letter.style.opacity=a?mix:fill;
-    t.letter.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+angle+'rad) scale('+scale+')'
+  for(const t of all){
+   const u=(elapsed-t.delay)/t.duration,k=ease(u),arc=4*k*(1-k);
+   const x=(t.sx-t.x)*(1-k)+t.bend*arc;
+   const y=(t.sy-t.y)*(1-k)-t.lift*arc;
+   const angle=t.angle*(1-ease(u/.88));
+   const mix=ease((u-.21)/.34),fill=ease((u-.36)/.42);
+   const scale=t.src?1+(t.ratio-1)*(1-ease(u/.6))-.12*arc:.68+.32*fill;
+   if(t.src){
+    const style=t.src.glyph.style;
+    style.opacity=1-mix;
+    style.transform='translate3d('+(t.x+x)+'px,'+(t.y+y)+'px,0) translate(-50%,-50%) rotate('+angle+'rad) scale('+(scale/t.ratio)+')'
    }
-  });
-  document.body.style.setProperty('--reveal',ease((elapsed-870)/620));
+   t.letter.style.opacity=t.src?mix:fill;
+   t.letter.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+angle+'rad) scale('+scale+')'
+  }
+  document.body.style.setProperty('--reveal',ease((elapsed-750)/730));
   if(elapsed<1500)raf=requestAnimationFrame(rise);
   else complete()
  }
